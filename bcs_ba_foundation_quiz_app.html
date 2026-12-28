@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCS BA Foundation V4.1 — Quiz & Mock Exam App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <button onclick="showHome()" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm group-hover:bg-indigo-700 transition">
+          BCS
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">BA Foundation V4.1 Quiz App</h1>
+          <p class="text-xs text-slate-500">Full Syllabus Mock Exam & Section Practice</p>
+        </div>
+      </button>
+      <div id="home-avatar" class="flex items-center gap-2.5 shrink-0">
+        <span class="hidden sm:inline text-xs font-medium text-slate-500">Built with Argo</span>
+        <img
+          src="argo.jpg"
+          alt="Adam and Argo"
+          onerror="this.onerror=null; this.src='https://placehold.co/96x96/e2e8f0/475569?text=Argo';"
+          class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-indigo-200 shadow-sm"
+        />
+      </div>
+      <div id="header-controls" class="hidden items-center gap-3">
+        <span id="timer-badge" class="hidden px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm font-mono font-semibold">
+          60:00
+        </span>
+        <button onclick="showHome()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+          Exit to Home
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 flex-1">
+
+    <!-- HOME VIEW -->
+    <section id="home-view" class="space-y-8">
+      <!-- Hero Mock Exam Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/15 text-indigo-100">
+              BCS Foundation V4.1 • Exact Exam Weighting
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Full 40-Question Weighted Mock Exam</h2>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              Stratified random draw across all 14 syllabus sections with shuffled answer slots, a 60-minute countdown timer, a 26/40 (65%) pass check, and a per-section diagnostic breakdown.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
+            <button onclick="startWeightedMock()" class="px-6 py-3.5 rounded-xl bg-white text-indigo-700 font-bold text-sm sm:text-base shadow hover:bg-indigo-50 transition">
+              Start Mock Exam (40 Qs)
+            </button>
+            <p id="pool-count-label" class="text-xs text-indigo-200 text-center">Loading question bank...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14 Syllabus Section Cards -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Practice by V4.1 Syllabus Section</h3>
+            <p class="text-sm text-slate-500">Each card shows the official exam weighting and what the syllabus covers.</p>
+          </div>
+        </div>
+        <div id="sections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Deep-Dive Bonus Modules -->
+      <div class="space-y-4 pt-2">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Deep-Dive Acronym Modules</h3>
+          <p class="text-sm text-slate-500">Focused scenario quizzes on the most heavily tested acronyms in the BCS BA Foundation V4.1 syllabus.</p>
+        </div>
+        <div id="bonus-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quiz-view" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="quiz-title-badge" class="text-xs font-semibold uppercase tracking-wider text-indigo-600"></span>
+          <span id="quiz-progress-text" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="space-y-2">
+          <span id="question-section-pill" class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium"></span>
+          <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug"></h2>
+        </div>
+
+        <div id="options-container" class="space-y-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="feedback-box" class="hidden rounded-xl border p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="feedback-heading" class="font-bold text-sm"></span>
+            <button id="toggle-detail-btn" onclick="toggleDetailedRationale()" class="text-xs font-semibold underline underline-offset-2">
+              Show detailed rationale
+            </button>
+          </div>
+          <p id="feedback-brief" class="text-sm leading-relaxed"></p>
+          <div id="feedback-detail" class="hidden pt-3 border-t border-current/15 space-y-3 text-xs sm:text-sm leading-relaxed">
+            <p id="feedback-detail-text"></p>
+            <div class="rounded-lg bg-white/70 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
+              <p class="font-semibold text-slate-800">AI-Generated Content & BCS Alignment Caveat</p>
+              <p id="feedback-caveat-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="showHome()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            Back to Home
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm transition">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="results-view" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-4">
+        <div id="result-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide"></div>
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></h2>
+        <p id="result-score-text" class="text-slate-600 text-base"></p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="retryCurrentQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+            Retake Quiz
+          </button>
+          <button onclick="showHome()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            Return to Home
+          </button>
+        </div>
+      </div>
+
+      <div id="breakdown-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Per-Section Performance Breakdown</h3>
+        <div id="breakdown-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      Independent AI-generated study tool aligned to the BCS Foundation Certificate in Business Analysis (V4.1) syllabus structure. Not officially endorsed by BCS.
+    </div>
+  </footer>
+
+  <script>
+    // Official BCS BA Foundation V4.1 Syllabus Weightings (40 questions total)
+    const SYLLABUS_WEIGHTS = [
+      { section: 1, title: "What is Business Analysis?", weightPct: "5%", mockCount: 2, summary: "Role of the BA, holistic change (POPIT), BA role variants, and the Business Change Lifecycle." },
+      { section: 2, title: "Competencies of a BA", weightPct: "2.5%", mockCount: 1, summary: "Personal qualities, business knowledge, professional techniques, and the T-shaped skills model." },
+      { section: 3, title: "Strategic Context", weightPct: "7.5%", mockCount: 3, summary: "PESTLE, SWOT, Porter's Five Forces, VMOST, Balanced Scorecard, CSFs, and KPIs." },
+      { section: 4, title: "Business Analysis Service Framework", weightPct: "2.5%", mockCount: 1, summary: "How BASF defines the breadth of BA services across strategy, discovery, delivery, and benefits." },
+      { section: 5, title: "Investigating the Business Situation", weightPct: "12.5%", mockCount: 5, summary: "Interviews, observation, workshops, surveys, prototypes, protocol analysis, and Rich Pictures." },
+      { section: 6, title: "Analysing & Managing Stakeholders", weightPct: "10%", mockCount: 4, summary: "CATWOE, Power/Interest grid, stakeholder wheel, RACI, and tailored engagement strategies." },
+      { section: 7, title: "Improving Business Services & Processes", weightPct: "12.5%", mockCount: 5, summary: "Value chains, As-Is/To-Be process modelling, swimlanes, SIPOC, and root-cause analysis." },
+      { section: 8, title: "Defining the Solution", weightPct: "7.5%", mockCount: 3, summary: "Gap analysis, feasibility assessment, design thinking, and evaluating solution options." },
+      { section: 9, title: "Making the Business Case", weightPct: "5%", mockCount: 2, summary: "Costs, benefits, NPV/DCF, payback, sensitivity analysis, and CARDI log governance." },
+      { section: 10, title: "Establishing Requirements", weightPct: "10%", mockCount: 4, summary: "Functional vs non-functional requirements, user stories, acceptance criteria, and MoSCoW." },
+      { section: 11, title: "Documenting & Modelling Requirements", weightPct: "10%", mockCount: 4, summary: "Requirements catalogue, BRD contents, UML use-case diagrams, and class/data models." },
+      { section: 12, title: "Validating & Managing Requirements", weightPct: "5%", mockCount: 2, summary: "Validation vs verification, baselines, change control, and horizontal/vertical traceability." },
+      { section: 13, title: "Delivering the Requirements", weightPct: "5%", mockCount: 2, summary: "Agile vs Waterfall delivery lifecycles, iterative backlog refinement, and MVP slicing." },
+      { section: 14, title: "Delivering the Business Solution", weightPct: "5%", mockCount: 2, summary: "SARAH curve, transition approaches, McKinsey 7S vs CPPOLDAT, UAT, and benefits realisation." }
+    ];
+
+    // Core V4.1 Syllabus Question Pool (120 Qs total — exact 3x exam weighting across Sections 1-14)
+    const SYLLABUS_POOL = [
+      // Section 1: What is Business Analysis? (6 Qs - 3x mock weight of 2)
+      { section: 1, question: "Which BA role variant focuses primarily on aligning business strategy with enterprise-wide capability and technology roadmaps across multiple programmes?", options: ["Technical/Systems BA", "Enterprise BA", "Digital BA", "Proxy Product Owner"], answer: 1, rationale: "The Enterprise BA operates at the strategic level, connecting organisational vision to cross-enterprise capabilities and portfolios rather than a single system or squad." },
+      { section: 1, question: "In the Business Change Lifecycle, which stage immediately follows 'Investigate' and 'Analyse' when moving towards defining a target operating model?", options: ["Deploy", "Alignment / Evaluate options", "Benefits realisation", "Transition"], answer: 1, rationale: "After investigating and analysing the current state, the lifecycle evaluates options and aligns the proposed change before committing to full design and delivery." },
+      { section: 1, question: "Which principle sits at the heart of the BCS view of Business Analysis?", options: ["Building software in the shortest possible sprint", "Investigating the problem before proposing a solution", "Delegating stakeholder sign-off to IT architecture", "Eliminating documentation on Agile teams"], answer: 1, rationale: "BCS emphasises understanding root causes and business needs thoroughly before jumping to technical or process solutions." },
+      { section: 1, question: "A Business Analyst is asked to focus on user-facing journeys, rapid experimentation, and omnichannel service design. Which BA role variant best fits?", options: ["Digital BA", "Enterprise BA", "Business Architect", "Systems Engineer"], answer: 0, rationale: "Digital BAs specialise in customer-facing digital journeys, UX collaboration, and iterative product experimentation." },
+      { section: 1, question: "An executive asks a BA to go straight into writing user stories for a new CRM without first checking whether sales decline is caused by pricing or staff turnover. Which BCS core principle is most at risk?", options: ["Prioritise working software over comprehensive documentation", "Root-cause investigation before solution definition", "Single-point accountability for product backlog ordering", "Direct cutover to minimise dual-running costs"], answer: 1, rationale: "Jumping straight to CRM user stories risks solving a symptom rather than the true underlying business problem." },
+      { section: 1, question: "Within a holistic business change initiative, why does BCS distinguish business analysis from pure IT systems analysis?", options: ["Business analysis considers people, processes, information, and organisation alongside technology", "Systems analysis is only used on Waterfall projects, whereas BA is Agile-only", "Business analysts are responsible for writing unit tests and production firewall rules", "Systems analysts own the corporate strategy and financial business case"], answer: 0, rationale: "Business analysis takes an enterprise-wide, holistic view (POPIT), whereas systems analysis focuses more narrowly on IT solution design and specification." },
+
+      // Section 2: Competencies of a BA (3 Qs - 3x mock weight of 1)
+      { section: 2, question: "In the T-shaped skills model for Business Analysts, what does the vertical bar represent?", options: ["Broad awareness of adjacent disciplines like UX and finance", "Deep specialist expertise in business analysis techniques", "Formal line-management authority over developers", "Exclusive mastery of a single coding language"], answer: 1, rationale: "The vertical bar represents deep expertise in core BA skills and techniques, while the horizontal bar represents broad collaborative knowledge across other disciplines." },
+      { section: 2, question: "Which competency area covers understanding an organisation's commercial drivers, financial ratios, and industry regulations?", options: ["Personal qualities", "Business knowledge", "Professional techniques", "Technical infrastructure"], answer: 1, rationale: "Business knowledge covers domain context, finance, strategy, and regulatory drivers that shape business decisions." },
+      { section: 2, question: "During a tense workshop, two senior directors argue over scope. The BA stays calm, paraphrases both viewpoints neutrally, and steers the group back to shared objectives. Which competency group is primarily demonstrated?", options: ["Personal qualities (interpersonal & facilitation skills)", "Business knowledge (financial modelling)", "Professional techniques (data modelling)", "IT systems architecture"], answer: 0, rationale: "Active listening, diplomacy, emotional intelligence, and neutral facilitation sit under the Personal Qualities competency pillar." },
+
+      // Section 3: Strategic Context (9 Qs - 3x mock weight of 3)
+      { section: 3, question: "A firm wants to assess the impact of new data-protection legislation, rising inflation, and shifting demographics on its five-year strategy. Which tool is most appropriate?", options: ["PESTLE", "SWOT", "Porter's Five Forces", "VMOST"], answer: 0, rationale: "PESTLE analyses external macro-environmental factors: Political, Economic, Socio-cultural, Technological, Legal, and Environmental." },
+      { section: 3, question: "In a SWOT analysis, which two elements represent INTERNAL factors within the organisation's control?", options: ["Strengths and Opportunities", "Strengths and Weaknesses", "Weaknesses and Threats", "Opportunities and Threats"], answer: 1, rationale: "Strengths and Weaknesses are internal to the organisation, whereas Opportunities and Threats arise from the external environment." },
+      { section: 3, question: "Which pairing correctly distinguishes a Critical Success Factor (CSF) from a Key Performance Indicator (KPI)?", options: ["A CSF is a measurable metric; a KPI is a strategic goal", "A CSF is an area where the organisation must excel; a KPI measures performance against it", "A CSF only applies to IT projects; a KPI only applies to finance", "Both terms are interchangeable synonyms in BCS V4.1"], answer: 1, rationale: "CSFs define the vital areas required for strategic success, while KPIs provide the specific quantitative measures used to track them." },
+      { section: 3, question: "A charity maps its Vision, Mission, Objectives, Strategy, and Tactics to check whether front-line projects support top-level goals. Which tool is being used?", options: ["MOST / VMOST", "POPIT", "Balanced Scorecard", "CATWOE"], answer: 0, rationale: "VMOST checks internal strategic alignment from Vision and Mission down through Objectives, Strategy, and Tactics." },
+      { section: 3, question: "An airline evaluates whether low-cost rail alternatives and dominant aircraft manufacturers squeeze its profit margins. Which framework is it applying?", options: ["Porter's Five Forces", "PESTLE", "McKinsey 7S", "POPIT"], answer: 0, rationale: "Porter's Five Forces analyses industry competitiveness via substitutes, buyer/supplier power, threat of new entrants, and competitive rivalry." },
+      { section: 3, question: "A bank reviews strategic performance across Financial, Customer, Internal Business Processes, and Learning & Growth perspectives. Which tool is this?", options: ["Balanced Scorecard", "SWOT", "VMOST", "SIPOC"], answer: 0, rationale: "The Balanced Scorecard prevents over-reliance on lagging financial metrics by tracking four balanced strategic perspectives." },
+      { section: 3, question: "In SWOT analysis, a competitor launching a disruptive mobile app would be categorised as a:", options: ["Weakness", "Threat", "Strength", "Opportunity"], answer: 1, rationale: "A competitor's action is an external factor outside the firm's direct control that could negatively impact performance—making it a Threat." },
+      { section: 3, question: "Which PESTLE factor best covers carbon-emission targets, recycling mandates, and climate-related supply disruptions?", options: ["Political", "Economic", "Environmental", "Legal"], answer: 2, rationale: "Environmental factors cover sustainability, climate risk, emissions, and ecological impact." },
+      { section: 3, question: "A retailer states: 'We must retain 92% of VIP loyalty members annually.' In strategic alignment terms, 'Customer Retention' is the CSF and '92% VIP renewal rate' is the:", options: ["KPI", "Tactic", "Mission statement", "External threat"], answer: 0, rationale: "The specific, quantifiable target used to track performance against the Critical Success Factor is the Key Performance Indicator (KPI)." },
+
+      // Section 4: Business Analysis Service Framework (3 Qs - 3x mock weight of 1)
+      { section: 4, question: "In the Business Analysis Service Framework (BASF), which service category directly evaluates how well an existing solution is delivering expected outcomes post-go-live?", options: ["Situation investigation and problem analysis", "Business improvement definition", "Business change deployment and benefits realisation", "Feasibility assessment"], answer: 2, rationale: "BASF groups post-deployment embedding and benefits tracking under business change deployment and benefits realisation." },
+      { section: 4, question: "Why do organisations adopt the Business Analysis Service Framework (BASF)?", options: ["To replace project management methodologies like PRINCE2", "To articulate the breadth of services and value a BA practice provides", "To automate requirements traceability in Jira", "To standardize software coding conventions"], answer: 1, rationale: "BASF provides a structured catalogue of BA services so stakeholders understand the full value proposition beyond just documenting IT requirements." },
+      { section: 4, question: "Which BASF service category focuses on aligning business analysis activities with corporate strategy, portfolio governance, and enterprise architecture?", options: ["Situation investigation", "Enterprise analysis / Strategy alignment", "Business change deployment", "Requirements verification"], answer: 1, rationale: "Strategy-level services in BASF connect enterprise objectives to the portfolio of proposed change initiatives." },
+
+      // Section 5: Investigating the Business Situation (15 Qs - 3x mock weight of 5)
+      { section: 5, question: "During discovery, a BA wants to understand how claims handlers actually work around a slow legacy screen when under call-centre pressure. Which technique gives the most reliable evidence?", options: ["Distributing a multiple-choice survey", "Conducting direct observation / job shadowing", "Reviewing the original 2016 SOP manual", "Running an executive steering committee"], answer: 1, rationale: "Observation reveals tacit knowledge and real-world workarounds that people often forget to mention in interviews or omit from formal manuals." },
+      { section: 5, question: "A BA needs to gather high-level consensus from ten busy department heads who hold conflicting views on a future workflow. Which elicitation technique is best?", options: ["Facilitated workshop", "One-to-one structured interviews", "Protocol analysis", "Background reading"], answer: 0, rationale: "A facilitated workshop brings stakeholders together simultaneously to surface conflicts, negotiate priorities, and build shared consensus efficiently." },
+      { section: 5, question: "Which investigation technique is most appropriate when you need quantitative data from 1,200 geographically dispersed branch staff in one week?", options: ["Questionnaires / Surveys", "Shadowing", "Rich pictures", "Focus interviews"], answer: 0, rationale: "Questionnaires and surveys efficiently capture standardised, quantitative feedback from large, dispersed audiences." },
+      { section: 5, question: "What is the primary benefit of using a throwaway prototype during requirements elicitation?", options: ["It serves directly as production-ready code", "It helps stakeholders clarify and visualise ambiguous requirements early", "It replaces the need for acceptance criteria", "It locks down the project budget before discovery"], answer: 1, rationale: "Prototypes make abstract ideas tangible so users can critique layout, flow, and missing requirements before full development." },
+      { section: 5, question: "During an interview, a stakeholder gives vague answers such as 'the system should be faster.' What is the best BA follow-up?", options: ["Ask probing, open questions to quantify current vs target times", "Record 'System must be fast' as a signed-off requirement", "End the interview and review server logs only", "Assign a developer to estimate the cost immediately"], answer: 0, rationale: "Probing questions turn subjective statements into clear, measurable requirements that can later be tested." },
+      { section: 5, question: "Which investigation technique asks an experienced operator to 'think aloud' while performing a complex task so the BA can capture hidden decision rules?", options: ["Protocol analysis", "Document analysis", "Card sorting", "Brainstorming"], answer: 0, rationale: "Protocol analysis surfaces unspoken mental models and decision heuristics that workers apply automatically." },
+      { section: 5, question: "What is the main risk of relying solely on background reading (existing SOPs and policy manuals) during situation investigation?", options: ["Documents often describe how work was supposed to happen rather than current reality", "Documents are too quantitative to support qualitative root-cause analysis", "Manuals rarely include enough detail to build a high-level SIPOC scope", "It prevents stakeholders from joining facilitated workshops later"], answer: 0, rationale: "Formal documentation frequently lags behind operational reality, missing informal workarounds and outdated rules." },
+      { section: 5, question: "A BA wants to visually capture the messy, emotional, and political landscape of a troubled department without imposing rigid IT notation. Which tool fits best?", options: ["Rich Picture", "UML Class Diagram", "Entity-Relationship Diagram", "SIPOC table"], answer: 0, rationale: "Rich Pictures from Soft Systems Methodology capture conflicts, attitudes, and cultural issues alongside processes." },
+      { section: 5, question: "In the Hawthorne Effect during workplace observation, what risk must a BA manage?", options: ["Staff may alter their normal behaviour simply because they know they are being watched", "Survey response rates drop below 5%", "Workshop participants dominate using loud voices", "Prototypes get mistaken for finished production software"], answer: 0, rationale: "The Hawthorne Effect occurs when people temporarily follow the textbook process while observed instead of their usual workarounds." },
+      { section: 5, question: "Why should a BA send an interview agenda and objectives in advance to a busy senior stakeholder?", options: ["So the stakeholder can prepare relevant data and use the meeting time effectively", "To force the stakeholder to sign off requirements before the meeting", "To replace the need for taking notes during the interview", "To prevent the stakeholder from asking clarifying questions"], answer: 0, rationale: "Advance preparation ensures focused, productive discussions and gives stakeholders time to gather supporting facts." },
+      { section: 5, question: "Which workshop technique uses sticky notes grouped silently by theme to prevent dominant personalities from skewing ideas?", options: ["Affinity mapping / Silent brainstorming", "Unstructured open debate", "Sequential one-to-one interviews", "Waterfall sign-off review"], answer: 0, rationale: "Silent idea generation and affinity clustering give quieter participants equal voice and reduce groupthink." },
+      { section: 5, question: "During investigation, an analyst collects 100 recent customer complaint emails and categorises the top five failure reasons. Which technique is this?", options: ["Quantitative record searching / Sampling", "Ethnographic shadowing", "Scenario role-play", "Focus group facilitation"], answer: 0, rationale: "Sampling and analysing operational records provides objective evidence of recurring pain points and volumes." },
+      { section: 5, question: "What is the key difference between a 'closed' question and an 'open' question in a stakeholder interview?", options: ["Closed questions restrict answers to short facts/yes-no; open questions invite explanation", "Open questions can only be used in surveys", "Closed questions are banned in BCS interviews", "Open questions always yield quantitative metrics"], answer: 0, rationale: "Open questions explore context and rationale, while closed questions confirm specific facts or decisions." },
+      { section: 5, question: "A BA draws a Fishbone (Ishikawa) diagram with a cross-functional team. What is the primary goal?", options: ["To identify potential root causes behind a specific problem or defect", "To sequence project tasks on a critical path", "To map data attributes to database tables", "To prioritise backlog items using MoSCoW"], answer: 0, rationale: "Fishbone diagrams structure root-cause brainstorming across categories such as People, Process, Technology, and Policy." },
+      { section: 5, question: "Which investigation record captures key findings, open questions, and next steps immediately after a stakeholder interview?", options: ["Interview summary / meeting notes validated with the interviewee", "Production deployment runbook", "Benefits realisation scorecard", "Software architecture blueprint"], answer: 0, rationale: "Circulating concise interview notes for confirmation prevents misunderstandings and builds trust early." },
+
+      // Section 6: Analysing & Managing Stakeholders (12 Qs - 3x mock weight of 4)
+      { section: 6, question: "In a Power/Interest grid, how should a stakeholder with HIGH power and LOW interest be managed?", options: ["Manage closely", "Keep satisfied", "Keep informed", "Monitor with minimal effort"], answer: 1, rationale: "High-power, low-interest stakeholders need concise, high-level updates to keep them satisfied without overwhelming them with operational detail." },
+      { section: 6, question: "In CATWOE analysis, what does the 'W' stand for?", options: ["Workflow", "Worldview (Weltanschauung)", "Weakness", "Workforce"], answer: 1, rationale: "Weltanschauung (Worldview) captures the stakeholder's underlying belief or perspective that makes the business activity meaningful to them." },
+      { section: 6, question: "Which RACI role holds final single-point sign-off authority for a deliverable?", options: ["Responsible", "Accountable", "Consulted", "Informed"], answer: 1, rationale: "Only one person should be Accountable (A) for final ownership and sign-off, even if several are Responsible (R) for completing the work." },
+      { section: 6, question: "A regulator does not use the new software daily but can halt launch if compliance rules are missed. On a Power/Interest grid, where do they sit?", options: ["Low power / Low interest", "High power / High interest", "Low power / High interest", "High power / Low interest"], answer: 1, rationale: "Because a regulator can halt launch and actively scrutinises compliance, they carry both high power and high interest." },
+      { section: 6, question: "Which CATWOE element represents the core process or change that converts an input into an output?", options: ["Transformation", "Actor", "Owner", "Customer"], answer: 0, rationale: "The Transformation (T) describes the core change turning a defined input into a desired output within the business activity model." },
+      { section: 6, question: "In a stakeholder engagement matrix, what does the gap between a stakeholder's 'Current' and 'Desired' level of support indicate?", options: ["The project budget variance", "Where tailored communication and engagement actions are needed", "The critical path duration", "Whether a user story is ready for sprint planning"], answer: 1, rationale: "Tracking current versus desired engagement highlights where the BA and PM should focus relationship-building and communications." },
+      { section: 6, question: "A busy frontline team lead has LOW formal power over project funding but HIGH interest in how the new screen affects daily queues. How should the BA manage them?", options: ["Keep informed and invite feedback on usability", "Keep satisfied with quarterly board packs", "Monitor with minimal effort only", "Exclude them from workshops to save time"], answer: 0, rationale: "Low-power, high-interest stakeholders are vital champions and early-warning voices; keeping them informed builds buy-in and surfaces practical defects early." },
+      { section: 6, question: "In the Stakeholder Wheel model, which external group represents organisations that provide goods, services, or IT platforms required for delivery?", options: ["Suppliers", "Regulators", "Competitors", "Customers"], answer: 0, rationale: "The Stakeholder Wheel categorises external and internal groups including Suppliers, Partners, Regulators, Customers, Competitors, and Employees." },
+      { section: 6, question: "In CATWOE, who has the formal authority to stop or fundamentally change the transformation?", options: ["Owner", "Actor", "Customer", "Weltanschauung"], answer: 0, rationale: "The Owner (O) is the individual or group with executive authority to sponsor, halt, or alter the system." },
+      { section: 6, question: "During a RACI review, a BA notices that three different directors are marked 'A' (Accountable) for the same requirements sign-off. What is the main risk?", options: ["Diffused accountability and delayed or conflicting sign-off decisions", "Excessive documentation overhead for developers", "Reduced velocity in daily stand-ups", "Violation of Agile manifesto principles"], answer: 0, rationale: "Best practice requires exactly one Accountable (A) per deliverable so decision ownership is unambiguous." },
+      { section: 6, question: "Why should stakeholder analysis be repeated iteratively across the project lifecycle rather than done once during discovery?", options: ["Stakeholder power, interest, and attitudes shift as scope and impacts become clearer", "Governance boards require a fresh CATWOE model before every phase gate", "RACI assignments become invalid once a requirements baseline is approved", "Early stakeholder registers intentionally exclude external suppliers and regulators"], answer: 0, rationale: "People move across the Power/Interest grid as organisational priorities change, roles turn over, or go-live approaches." },
+      { section: 6, question: "Which engagement tactic works BEST for a sceptical, high-power executive who fears a new platform will disrupt quarter-end reporting?", options: ["Engage early with tailored risk mitigations and involve them in defining transition criteria", "Send generic all-staff newsletters every Friday", "Delay speaking to them until UAT is complete", "Ask IT to demo database schemas directly"], answer: 0, rationale: "Addressing their specific concern directly and giving them meaningful input turns high-power resistance into constructive oversight." },
+
+      // Section 7: Improving Business Services & Processes (15 Qs - 3x mock weight of 5)
+      { section: 7, question: "Which diagram uses horizontal or vertical swimlanes to show hand-offs between roles in a business process?", options: ["UML Activity Diagram / Swimlane Process Model", "Entity-Relationship Diagram", "Balanced Scorecard", "Rich Picture"], answer: 0, rationale: "Swimlanes make cross-team hand-offs, delays, and accountability boundaries visually explicit." },
+      { section: 7, question: "In SIPOC, what does the 'S' stand for?", options: ["Strategy", "Supplier", "System", "Stakeholder"], answer: 1, rationale: "SIPOC stands for Suppliers, Inputs, Process, Outputs, and Customers—useful for high-level scoping." },
+      { section: 7, question: "What is the primary purpose of modelling the 'As-Is' process before designing the 'To-Be' state?", options: ["To automate existing workarounds unchanged", "To understand current bottlenecks, pain points, and root causes", "To replace the business case", "To lock in vendor pricing"], answer: 1, rationale: "Analysing the As-Is state prevents carrying legacy inefficiencies forward into the future To-Be design." },
+      { section: 7, question: "In Michael Porter's Value Chain, which of the following is classified as a SUPPORT activity?", options: ["Inbound logistics", "Operations", "Human Resource Management", "Marketing & Sales"], answer: 2, rationale: "HR Management supports all primary activities; inbound logistics, operations, and marketing are primary activities." },
+      { section: 7, question: "A BA identifies that customer forms are re-keyed into three separate spreadsheets after email submission. Which process issue is this?", options: ["Redundant hand-off / duplication of effort", "Missing statutory governance", "Insufficient MoSCoW weighting", "External market threat"], answer: 0, rationale: "Re-keying data introduces waste, delay, and error risk through redundant manual handling." },
+      { section: 7, question: "Which BCS process hierarchy level shows the end-to-end organisation view (e.g., 'Order to Cash') before decomposing into tasks?", options: ["Organisation / Value Stream level", "Task / Step level", "Keystroke / UI level", "Database trigger level"], answer: 0, rationale: "Process modelling starts at the high-level value stream/organisation view before zooming into individual business processes and tasks." },
+      { section: 7, question: "On a swimlane process diagram, what does a diamond symbol represent?", options: ["A decision gateway or branching rule", "An external data store", "A start/end trigger", "A stakeholder role"], answer: 0, rationale: "Diamond nodes represent decision points where the process flow branches based on a condition or business rule." },
+      { section: 7, question: "A team measures 'Elapsed time' from claim submission to payout as 14 days, while actual 'Processing time' spent working on the claim is only 45 minutes. What does this gap highlight?", options: ["High queue/waiting time between hand-offs", "An inaccurate financial discount rate", "Insufficient technical server capacity", "A missing UML class multiplicity"], answer: 0, rationale: "A large gap between elapsed cycle time and active processing time points directly to bottlenecks, queues, and delays between steps." },
+      { section: 7, question: "In Lean process improvement, which of the following is classified as 'waiting' or 'handoff' waste?", options: ["Invoices sitting in a manager's inbox for five days awaiting manual approval", "Validating mandatory tax fields at the point of entry", "Sending an automated receipt to a customer", "Archiving closed contracts per statutory retention rules"], answer: 0, rationale: "Idle waiting time adds no customer value and lengthens end-to-end cycle time." },
+      { section: 7, question: "Which technique helps a BA trace a recurring defect backwards through five sequential 'Why?' questions to isolate the systemic cause?", options: ["5 Whys root-cause analysis", "Fishbone (Ishikawa) diagram", "Value Stream Mapping", "Gap Analysis"], answer: 0, rationale: "The 5 Whys technique peels back surface symptoms iteratively to expose the underlying process or policy failure." },
+      { section: 7, question: "When designing a 'To-Be' business process, which rule should a BA apply first?", options: ["Eliminate non-value-adding steps before automating the remaining flow", "Replicate every legacy approval step in the new software", "Assign IT developers to own customer SLA targets", "Defer updating SOP manuals until six months post-launch"], answer: 0, rationale: "Automating a broken process simply executes waste faster; streamline and remove unnecessary hand-offs first." },
+      { section: 7, question: "Which term describes the triggering occurrence (e.g., 'Customer submits refund request') that initiates a business process?", options: ["Business event", "Non-functional requirement", "Critical success factor", "CARDI constraint"], answer: 0, rationale: "Every business process is triggered by a defined business event (external, internal, or time-based)." },
+      { section: 7, question: "In Porter's Value Chain, which of these is a PRIMARY activity?", options: ["Procurement", "Technology development", "Outbound logistics", "Firm infrastructure"], answer: 2, rationale: "Outbound logistics (delivering products to customers) is one of the five primary activities; the others are support activities." },
+      { section: 7, question: "Why does a BA define 'Business Rules' alongside a To-Be process model?", options: ["To capture explicit policies and decision logic (e.g., 'Refunds over £500 require manager approval')", "To replace acceptance criteria for UI colours", "To document server IP addresses", "To calculate staff holiday balances"], answer: 0, rationale: "Business rules document the constraints and decision logic that govern branching and compliance within the process." },
+      { section: 7, question: "What is the main advantage of using SIPOC at the start of a process improvement workshop?", options: ["It aligns stakeholders quickly on boundaries, inputs, and outputs before diving into granular steps", "It generates automated unit tests from BPMN XML", "It calculates return on investment for the business case", "It replaces stakeholder interviews completely"], answer: 0, rationale: "SIPOC establishes clear start/end boundaries and prevents scope creep before detailed task-level mapping begins." },
+
+      // Section 8: Defining the Solution (9 Qs - 3x mock weight of 3)
+      { section: 8, question: "What does Gap Analysis compare?", options: ["As-Is current state against the desired To-Be target state", "Internal strengths against external threats", "Developer velocity against budget burn", "Test scripts against firewall rules"], answer: 0, rationale: "Gap analysis identifies what must change across people, process, information, and technology to reach the target state." },
+      { section: 8, question: "Which three feasibility dimensions are standardly evaluated when assessing solution options?", options: ["Business, Technical, and Financial", "Agile, Waterfall, and Hybrid", "Cost, Scope, and Velocity", "People, Culture, and Politics"], answer: 0, rationale: "BCS evaluates options across Business, Technical, and Financial feasibility before recommending a path forward." },
+      { section: 8, question: "Why should a BA always include a 'Do Nothing' (baseline) option in an options appraisal?", options: ["To establish a comparison benchmark for costs, risks, and benefits", "Because IT prefers not to make changes", "To satisfy UML syntax rules", "To avoid stakeholder consultation"], answer: 0, rationale: "The 'Do Nothing' baseline clarifies the true cost and risk of inaction compared to investing in change." },
+      { section: 8, question: "A firm considers buying a SaaS package versus building bespoke software in-house. Which feasibility check evaluates whether internal teams can support and integrate the APIs?", options: ["Technical feasibility", "Business feasibility", "Financial feasibility", "Legal feasibility"], answer: 0, rationale: "Technical feasibility assesses integration complexity, security, scalability, and in-house technical capability." },
+      { section: 8, question: "Which feasibility dimension checks whether staff, culture, and regulatory policies can realistically adopt the proposed change?", options: ["Business feasibility", "Technical feasibility", "Financial feasibility", "Infrastructure feasibility"], answer: 0, rationale: "Business feasibility evaluates organisational readiness, strategic fit, cultural impact, and legal/regulatory compliance." },
+      { section: 8, question: "In Design Thinking, which sequence correctly reflects the core stages?", options: ["Empathise, Define, Ideate, Prototype, Test", "Plan, Code, Test, Deploy, Retire", "Shock, Anger, Rejection, Acceptance, Help", "Supplier, Input, Process, Output, Customer"], answer: 0, rationale: "Design Thinking moves iteratively from user empathy and problem definition through ideation, prototyping, and testing." },
+      { section: 8, question: "When shortlisting solution options from a long list, what is the role of an options evaluation matrix?", options: ["Scoring options consistently against weighted criteria such as cost, benefit, and risk", "Assigning developers to individual sprints", "Tracking defects discovered during UAT", "Logging post-go-live assumptions"], answer: 0, rationale: "Weighted scoring matrices provide transparent, defensible comparisons across multiple competing options." },
+      { section: 8, question: "A BA identifies that a proposed software change also requires updating job descriptions, training modules, and KPI targets. Which framework ensures none of these non-IT elements are missed?", options: ["POPIT", "SIPOC", "NPV", "MoSCoW"], answer: 0, rationale: "POPIT (People, Organisation, Process, Information, Technology) ensures holistic solution definition beyond IT alone." },
+      { section: 8, question: "What distinguishes a 'Buy (COTS/SaaS)' option from a 'Build (bespoke)' option when defining solutions?", options: ["Buy typically delivers faster initial rollout with lower customisation; Build offers exact fit with higher build/maintenance effort", "Build never requires testing or requirements", "Buy eliminates all data migration and change management work", "Both carry identical ongoing ownership costs"], answer: 0, rationale: "COTS/SaaS trades bespoke flexibility for speed and vendor support, whereas bespoke builds provide tailored fit at greater cost and risk." },
+
+      // Section 9: Making the Business Case (6 Qs - 3x mock weight of 2)
+      { section: 9, question: "Why does Discounted Cash Flow (DCF) / Net Present Value (NPV) discount future cash flows?", options: ["Money received today is worth more than the same sum received in future years", "Capital expenditure is excluded from multi-year operating budgets", "It removes the need to perform sensitivity analysis on benefits", "It converts intangible benefits into verified financial savings"], answer: 0, rationale: "DCF/NPV accounts for the time value of money, inflation, and opportunity cost when comparing multi-year investments." },
+      { section: 9, question: "An unvalidated claim that 'the vendor API supports 500 concurrent users pending load testing' belongs in which CARDI category?", options: ["Constraint", "Assumption", "Risk", "Issue"], answer: 1, rationale: "It is currently believed to be true for planning purposes but has not yet been validated—making it an Assumption." },
+      { section: 9, question: "What is the main limitation of the simple Payback Period calculation when evaluating a business case?", options: ["It ignores cash flows received after the break-even date and the time value of money", "It requires complex actuarial software", "It can only measure intangible benefits", "It replaces the need for an options appraisal"], answer: 0, rationale: "Simple payback shows how quickly initial spend is recovered, but overlooks long-term profitability and discounting." },
+      { section: 9, question: "Which of the following is an INTANGIBLE business benefit?", options: ["Improved brand reputation and employee morale", "£150,000 annual reduction in software licence fees", "Reduction of 4 FTE contractors", "£20,000 saving in paper postage costs"], answer: 0, rationale: "Intangible benefits like morale, trust, and brand perception are real strategic value but difficult to assign a direct cash figure." },
+      { section: 9, question: "What is the purpose of Sensitivity Analysis in a business case?", options: ["Testing how NPV/ROI changes if key variables (e.g., costs or benefits) shift by ±10–20%", "Measuring employee emotional reaction via SARAH", "Validating UML class model syntax", "Prioritising non-functional requirements"], answer: 0, rationale: "Sensitivity analysis stress-tests the robustness of the financial case against optimistic or pessimistic variances." },
+      { section: 9, question: "When reviewing a proposed investment, which NPV result indicates the project is financially worthwhile at the chosen discount rate?", options: ["Positive NPV (> 0)", "Negative NPV (< 0)", "Payback equal to zero", "Zero total benefits"], answer: 0, rationale: "A positive NPV means discounted future inflows exceed discounted outflows, creating value above the hurdle rate." },
+
+      // Section 10: Establishing Requirements (12 Qs - 3x mock weight of 4)
+      { section: 10, question: "Which of the following is a NON-FUNCTIONAL requirement?", options: ["The system must allow users to reset passwords via email", "The portal must load customer records within 2 seconds for 95% of requests", "The user can export invoices as PDF", "Managers must approve leave requests"], answer: 1, rationale: "Response time and performance targets specify how well the system performs rather than what function it executes." },
+      { section: 10, question: "In MoSCoW prioritisation, which category covers requirements essential for a safe, legal, minimum viable release?", options: ["Must have", "Should have", "Could have", "Won't have this time"], answer: 0, rationale: "'Must have' items are non-negotiable for launch; without them the solution fails or is unviable." },
+      { section: 10, question: "What are the three standard components of a user story?", options: ["As a [role], I want [goal], so that [benefit]", "Given [context], When [action], Then [outcome]", "Input, Transformation, Output", "Supplier, Process, Customer"], answer: 0, rationale: "User stories capture who needs the capability, what they need, and the business value/reason why. Given/When/Then is used for acceptance criteria." },
+      { section: 10, question: "Acceptance criteria written in Given / When / Then format help teams primarily by:", options: ["Providing unambiguous, testable conditions for completion", "Replacing the business case", "Estimating capital expenditure", "Assigning line-management roles"], answer: 0, rationale: "Given/When/Then clarifies exact expected behaviour so developers and testers share a single definition of done." },
+      { section: 10, question: "Which requirement statement is written as a General / Business requirement rather than a Solution/Functional requirement?", options: ["Reduce average call-handling time by 15% within 12 months", "Display a green 'Save' button at the top right of the screen", "Hash user passwords using bcrypt before storing in PostgreSQL", "Validate postcode format using a regex expression"], answer: 0, rationale: "Business/General requirements state the high-level outcome or objective without prescribing technical UI or implementation details." },
+      { section: 10, question: "Why should a requirement avoid vague words such as 'user-friendly', 'flexible', or 'fast'?", options: ["They are ambiguous and cannot be objectively tested or verified during UAT", "They are prohibited in Agile user stories only", "They automatically turn functional items into constraints", "They increase cloud hosting fees directly"], answer: 0, rationale: "Good requirements are SMART—specific, measurable, and unambiguous so testers know exactly how to verify them." },
+      { section: 10, question: "In MoSCoW prioritisation, what does 'Won't have this time' communicate to stakeholders?", options: ["The item is agreed as out of scope for the current release, though it may be revisited later", "The item is permanently rejected by the regulator", "The item is a mandatory compliance requirement", "The item will be delivered in the very next sprint automatically"], answer: 0, rationale: "'Won't have this time' sets clear scope boundaries and manages expectations without dismissing the idea forever." },
+      { section: 10, question: "Which of the following is an example of a SECURITY non-functional requirement?", options: ["All customer PII must be encrypted in transit using TLS 1.3 and at rest using AES-256", "The customer can update their delivery address online", "Finance can download a monthly CSV report", "Managers receive an email when leave is requested"], answer: 0, rationale: "Encryption standards define quality, security, and compliance constraints rather than user-facing business functions." },
+      { section: 10, question: "In the INVEST criteria for user stories, what does the 'S' stand for?", options: ["Small (sized to fit comfortably within a single iteration)", "Sequential", "Static", "Stakeholder-owned"], answer: 0, rationale: "INVEST stands for Independent, Negotiable, Valuable, Estimable, Small, and Testable." },
+      { section: 10, question: "A stakeholder says: 'Our fraud team needs the ability to freeze suspicious accounts immediately.' Which requirement type is this, and how should the BA handle the implied 'immediately'?", options: ["Functional requirement with an embedded performance NFR that must be quantified", "Pure non-functional requirement that belongs only in the IT architecture spec", "Project constraint to be logged straight into the CARDI log", "Solution design decision to be deferred until UAT defect triage"], answer: 0, rationale: "Freezing an account is a functional capability, while 'immediately' is an ambiguous performance requirement that must be turned into a measurable target (e.g., within 2 seconds)." },
+      { section: 10, question: "When facilitating a requirements workshop, two department heads disagree on whether a new audit report is a 'Must have' or a 'Should have'. What is the BA's BEST next step?", options: ["Test whether day-one go-live is legal, safe, and viable without the report", "Mark it as 'Won't have this time' to protect the developer sprint velocity", "Escalate directly to the external regulator to break the deadlock", "Split the report into two user stories and automatically assign both to Sprint 1"], answer: 0, rationale: "In MoSCoW, a 'Must have' is strictly defined by whether the release fails or is unviable/non-compliant without it; checking against a manual workaround settles disputes objectively." },
+      { section: 10, question: "Which pair of requirements demonstrates the sharpest distinction between a functional requirement and a usability non-functional requirement?", options: ["'Calculate VAT at 20%' vs. 'A trained agent completes a quote in under 3 clicks'", "'Store records for 7 years' vs. 'Encrypt backups using AES-256'", "'User resets password via SMS' vs. 'User resets password via email'", "'System exports CSV' vs. 'System exports PDF'"], answer: 0, rationale: "Calculating VAT defines what the system does (functional), whereas completing a quote in under 3 clicks measures how easily/efficiently it performs (usability NFR)." },
+
+      // Section 11: Documenting & Modelling Requirements (12 Qs - 3x mock weight of 4)
+      { section: 11, question: "In a UML Use-Case Diagram, a 'Process Refund' use case always requires 'Verify Customer Identity' to execute. Which relationship arrow should connect them?", options: ["<<include>>", "<<extend>>", "Generalisation", "Composition"], answer: 0, rationale: "<<include>> indicates mandatory, shared behaviour that is always invoked by the base use case." },
+      { section: 11, question: "On a UML Use-Case Diagram, 'Apply VIP Discount' only runs optionally when a customer meets loyalty criteria during 'Checkout'. Which relationship models this?", options: ["<<extend>>", "<<include>>", "Aggregation", "Multiplicity"], answer: 0, rationale: "<<extend>> represents optional or conditional behaviour that adds to a base use case only under specific conditions." },
+      { section: 11, question: "Which item is essential metadata in a Requirements Catalogue to support impact analysis and governance?", options: ["Unique ID, owner/source, priority, and status", "Sprint velocity chart and burn-down rate", "Server rack allocation and IP subnet range", "Test environment refresh schedule"], answer: 0, rationale: "A requirements catalogue records unique identifiers, source/owner, priority, and lifecycle status so changes can be traced and governed cleanly." },
+      { section: 11, question: "In a UML Class Diagram, a 'Customer' can place zero or many 'Orders', while each 'Order' belongs to exactly one 'Customer'. What multiplicity appears next to 'Order'?", options: ["0..*", "1..1", "1..*", "0..1"], answer: 0, rationale: "Multiplicity is read across the relationship: from one Customer, there may be zero or many (0..*) Orders." },
+      { section: 11, question: "Which artefact is primarily intended to establish a formal baseline agreement between business sponsors and delivery teams on scope, objectives, and requirements?", options: ["Business Requirements Document (BRD)", "Sprint retrospective summary", "Automated regression test log", "Deployment rollback runbook"], answer: 0, rationale: "The BRD consolidates business objectives, scope, constraints, and high-level requirements for formal stakeholder sign-off." },
+      { section: 11, question: "On a UML Use-Case Diagram, an actor represents:", options: ["A role, external system, or group interacting with the system boundary", "An individual named employee from the HR organogram", "A single database table storing transaction records", "A non-functional performance threshold"], answer: 0, rationale: "Actors model external roles or systems interacting with the system—not specific named individuals." },
+      { section: 11, question: "A BA models the business rule 'Every submitted invoice must reference an approved purchase order, whereas a draft invoice does not yet need one.' Which modelling technique captures this data rule most clearly?", options: ["UML Class Diagram with multiplicity 0..1", "Rich Picture with callout annotations", "SIPOC table", "Stakeholder Power/Interest grid"], answer: 0, rationale: "Class diagrams capture structural entities, attributes, and optional/mandatory multiplicities (0..1 vs 1..1)." },
+      { section: 11, question: "Which section does NOT typically belong inside a Business Requirements Document (BRD)?", options: ["Detailed unit-test execution logs and code coverage metrics", "Business objectives and scope boundaries", "Functional and non-functional requirements", "Assumptions, constraints, and dependencies"], answer: 0, rationale: "Unit-test logs and code coverage belong to engineering/QA artefacts, not the business-facing BRD." },
+      { section: 11, question: "When documenting a Use-Case Description (text specification), what is the difference between the 'Main Success Scenario' and an 'Alternative Flow'?", options: ["Main Success Scenario shows the happy path; Alternative Flow captures valid variations or exceptions", "Main Success Scenario covers NFRs; Alternative Flow covers functional rules", "Alternative Flow is only used in Waterfall; Main Success Scenario is Agile-only", "Main Success Scenario describes As-Is workarounds; Alternative Flow describes To-Be goals"], answer: 0, rationale: "The main flow traces the standard path to goal achievement, while alternative and exception flows handle branches and errors." },
+      { section: 11, question: "In a UML Class Diagram, what does a hollow diamond (aggregation) or filled diamond (composition) represent?", options: ["Whole-part relationship between classes", "Mandatory invocation of a sub-use case", "Branching decision logic in a workflow", "External actor inheritance"], answer: 0, rationale: "Aggregation and composition model 'has-a' whole-part relationships between classes, differing in lifecycle dependency." },
+      { section: 11, question: "Why do BAs pair a visual model (like a use-case or activity diagram) with structured text (catalogue entries or user stories)?", options: ["Models show big-picture relationships quickly while text captures exact rules and acceptance criteria", "Visual models replace the need for stakeholder sign-off entirely", "Structured text cannot be stored in requirements tools like Jira", "BCS prohibits submitting diagrams without matching SQL schemas"], answer: 0, rationale: "Diagrams and text complement each other: visuals expose gaps and hand-offs while text supplies testable precision." },
+      { section: 11, question: "What is the purpose of a 'System Boundary' box on a UML Use-Case Diagram?", options: ["To clearly separate what is in scope inside the system from external actors outside it", "To separate mandatory <<include>> flows from optional <<extend>> flows", "To group non-functional security requirements separately", "To mark the start and end points of a swimlane workflow"], answer: 0, rationale: "The system boundary defines scope visually: use cases sit inside, while actors sit outside." },
+
+      // Section 12: Validating & Managing Requirements (6 Qs - 3x mock weight of 2)
+      { section: 12, question: "Which statement accurately distinguishes Requirements VALIDATION from Requirements VERIFICATION?", options: ["Validation asks 'Are we building the right product for the business?'; Verification asks 'Is the requirement written cleanly and consistently?'", "Validation checks grammar and formatting; Verification checks stakeholder ROI", "Validation happens only after go-live; Verification happens only during discovery", "Both terms are exact synonyms in BCS V4.1"], answer: 0, rationale: "Validation confirms fitness for business purpose with stakeholders, while verification checks quality, completeness, and adherence to standards." },
+      { section: 12, question: "A sponsor asks to add a major new payment gateway two weeks after the BRD has been baselined. What should the BA do FIRST?", options: ["Log a formal change request and assess impact on scope, cost, schedule, and dependencies", "Update the baseline document silently so developers can start immediately", "Decline the request outright without consulting the project board", "Convert the request into an assumption inside the CARDI log"], answer: 0, rationale: "Once baselined, changes follow formal change control: log the request, run impact analysis, and route it for governance approval." },
+      { section: 12, question: "Tracing a business objective down through a high-level requirement, user story, and UAT test script is an example of:", options: ["Vertical traceability", "Horizontal traceability", "Lateral decomposition", "Backward prototyping"], answer: 0, rationale: "Vertical traceability links high-level objectives down to detailed requirements and tests across abstraction levels." },
+      { section: 12, question: "A BA checks which specific requirements are impacted if a third-party address-lookup API changes its output format. Which type of traceability is being used?", options: ["Horizontal traceability (cross-artefact impact across the same level or stage)", "Vertical traceability from corporate vision to strategy", "Benefits realisation tracking post-go-live", "Baseline version numbering"], answer: 0, rationale: "Traceability enables rapid impact analysis across related requirements, interfaces, and test cases when something changes." },
+      { section: 12, question: "What is the main purpose of setting a Requirements Baseline?", options: ["To establish an agreed, version-controlled snapshot against which future changes are managed", "To prevent stakeholders from ever proposing improvements during the project", "To automatically generate sprint velocity forecasts for IT", "To replace the need for User Acceptance Testing"], answer: 0, rationale: "A baseline provides a stable reference point for design, build, and testing while enabling controlled change rather than total freeze." },
+      { section: 12, question: "During a formal requirements walkthrough, a peer BA spots that two functional requirements contradict each other on refund cut-off times. Which quality check has caught this defect?", options: ["Verification (internal consistency check)", "Validation (external market fit)", "Feasibility appraisal (financial NPV)", "Transition planning (cutover sequencing)"], answer: 0, rationale: "Checking internal consistency and removing contradictions is a core verification activity." },
+
+      // Section 13: Delivering the Requirements (6 Qs - 3x mock weight of 2)
+      { section: 13, question: "On an Agile Scrum team, how does the BA typically support the Product Owner during Product Backlog Refinement?", options: ["Clarifying acceptance criteria, splitting large epics into INVEST stories, and checking dependencies", "Approving the final sprint budget on behalf of the finance director", "Writing production code alongside developers to speed up the sprint", "Setting the final strategic order of the product backlog independently"], answer: 0, rationale: "In Agile, the BA supports backlog refinement by ensuring upcoming stories are clear, sized, testable, and aligned to business value, while the Product Owner retains final ordering authority." },
+      { section: 13, question: "Which delivery approach is MOST suitable when regulatory requirements are completely stable, fixed-price contracts apply, and formal stage-gate sign-offs are mandatory?", options: ["Linear / Waterfall lifecycle", "Unstructured ad-hoc prototyping", "Continuous daily deployment without UAT", "Design Thinking ideation only"], answer: 0, rationale: "Linear/Waterfall lifecycles suit stable, well-understood requirements requiring sequential phase gates and upfront specification." },
+      { section: 13, question: "What is the primary goal of defining a Minimum Viable Product (MVP) when delivering requirements iteratively?", options: ["To release the smallest slice of functionality that delivers real value and validates learning early", "To cut corners by skipping non-functional security requirements permanently", "To deliver 100% of the BRD scope inside the very first sprint", "To eliminate the need for stakeholder feedback post-launch"], answer: 0, rationale: "An MVP tests core value assumptions with real users early while minimising wasted build effort." },
+      { section: 13, question: "When a team slices a large requirement into smaller vertical user stories for iterative delivery, what must remain true of each slice?", options: ["Each story should deliver a thin, end-to-end piece of testable user value", "Each story should cover only one technical layer (e.g., database table only)", "Each story must be approved by a steering committee before entering the sprint", "Each story must have identical story-point estimates"], answer: 0, rationale: "Vertical slicing delivers usable, testable value across UI, logic, and data rather than incomplete horizontal technical layers." },
+      { section: 13, question: "What is the key risk of applying a rigid Waterfall requirements specification to a rapidly changing digital customer product?", options: ["By the time delivery completes, market needs and user expectations may have shifted significantly", "Developers lack the formal change-control process needed to log scope updates", "Non-functional requirements cannot be baselined inside a linear lifecycle", "Formal phase gates prohibit assigning unique IDs to requirements"], answer: 0, rationale: "Long upfront specification cycles struggle when requirements evolve quickly; iterative approaches adapt faster through regular feedback loops." },
+      { section: 13, question: "How does the BA role typically differ between a Linear (Waterfall) project and an Iterative (Agile) team?", options: ["Linear focuses on upfront baseline documentation; Agile emphasises continuous backlog elaboration and just-in-time clarity", "Linear BAs own technical coding; Agile BAs own HR appraisals", "Agile removes the need for business analysis completely", "Linear teams never engage stakeholders after kickoff"], answer: 0, rationale: "The core BA mindset stays the same, but timing and artefact weight shift from heavy upfront specs to ongoing, collaborative refinement." },
+
+      // Section 14: Delivering the Business Solution (6 Qs - 3x mock weight of 2)
+      { section: 14, question: "During operational readiness reviews, a BA notices that team incentives, leadership style, and operating structures still reward the legacy manual process. Which framework is best suited to examine this?", options: ["McKinsey 7S", "CPPOLDAT", "SIPOC", "VMOST"], answer: 0, rationale: "McKinsey 7S assesses alignment across hard elements (Strategy, Structure, Systems) and soft elements (Shared Values, Skills, Staff, Style)." },
+      { section: 14, question: "Which readiness framework provides a practical day-one checklist covering Customer, Product, Process, Organisation, Location, Data, Application, and Technology?", options: ["CPPOLDAT", "McKinsey 7S", "Balanced Scorecard", "Porter's Five Forces"], answer: 0, rationale: "CPPOLDAT ensures tangible operational readiness elements are verified before cutover." },
+      { section: 14, question: "A regulated insurer wants to transition to a new policy system while capping operational risk without paying for full dual-running of both systems. Which approach fits best?", options: ["Phased or pilot deployment", "Big Bang (direct cutover)", "Full parallel running", "Pilot-free immediate retirement"], answer: 0, rationale: "Phased/pilot deployment balances rollout speed with risk containment by limiting initial exposure to one team or region." },
+      { section: 14, question: "On the SARAH change curve, which stage follows 'Rejection/Resistance' once staff begin seeing practical benefits in the new way of working?", options: ["Acceptance", "Shock", "Anger", "Denial"], answer: 0, rationale: "SARAH progresses: Shock → Anger → Rejection → Acceptance → Help/Hope." },
+      { section: 14, question: "Six months after go-live, a sponsor asks why expected cost savings are missing despite successful UAT sign-off. What is the most accurate BA diagnosis?", options: ["Benefits realisation requires active post-go-live ownership and tracking against a baseline", "UAT scripts should have included unit-level code coverage metrics", "Parallel running should have been extended indefinitely", "The BRD should have been rewritten using UML class diagrams"], answer: 0, rationale: "Delivering IT and passing UAT does not guarantee value; a named benefits owner must track metrics after deployment." },
+      { section: 14, question: "Which activity sits OUTSIDE the Business Analyst's remit during testing and deployment?", options: ["Authorising production firewall rules and server network changes", "Tracing UAT defects back to approved business requirements", "Confirming business acceptance criteria are satisfied during pilot review", "Supporting operational stakeholders with transition readiness checklists"], answer: 0, rationale: "Infrastructure security administration belongs to IT operations/security engineers, not the BA." }
+    ];
+
+    // Deep-Dive Acronym Modules (most prominent acronyms across BCS BA Foundation V4.1)
+    const QUIZ_BANK = [
+      {
+        id: "popit-deep-dive",
+        title: "POPIT (Holistic View)",
+        section: 1,
+        description: "People, Organisation, Process, Information, and Technology — ensuring balanced business change beyond IT.",
+        questions: [
+          { section: 1, question: "A team introduces a new CRM platform but forgets to update staff KPIs, reporting lines, and team roles. Which POPIT letter has been overlooked?", options: ["O", "I", "T", "P"], answer: 0, rationale: "O — Organisation covers structure, roles, responsibilities, reporting lines, and management metrics." },
+          { section: 1, question: "Which POPIT letter focuses specifically on the skills, motivation, and training required for staff to operate a new solution effectively?", options: ["P (People)", "O", "P (Process)", "I"], answer: 0, rationale: "P — People addresses skills, competencies, recruitment, training, and staff attitudes." },
+          { section: 1, question: "A BA reviews data quality, retention rules, and reporting dashboards needed by managers after go-live. Which POPIT letter is being assessed?", options: ["I", "T", "P", "O"], answer: 0, rationale: "I — Information focuses on the data and business intelligence required to support decisions and workflows." }
+        ]
+      },
+      {
+        id: "pestle-vmost-swot",
+        title: "PESTLE, VMOST & SWOT",
+        section: 3,
+        description: "Master external macro-factors, internal strategic alignment, and SWOT synthesis.",
+        questions: [
+          { section: 3, question: "A UK bank assesses the impact of new Consumer Duty rules from the regulator alongside rising interest rates. Which two PESTLE letters apply?", options: ["L & E", "P & E", "S & T", "T & L"], answer: 0, rationale: "L (Legal) covers regulatory rules, while E (Economic) covers interest rates and inflation." },
+          { section: 3, question: "In VMOST, which letter bridges high-level Objectives and day-to-day Tactics?", options: ["S", "V", "M", "O"], answer: 0, rationale: "S — Strategy. VMOST flows top-down: Vision → Mission → Objectives → Strategy → Tactics." },
+          { section: 3, question: "When synthesising PESTLE and VMOST findings into a SWOT matrix, under which letter do favourable external trends belong?", options: ["O", "S", "W", "T"], answer: 0, rationale: "O — Opportunities are external favourable conditions; S (Strengths) are internal advantages." }
+        ]
+      },
+      {
+        id: "catwoe-raci",
+        title: "CATWOE & RACI",
+        section: 6,
+        description: "Analyse stakeholder worldviews, transformation ownership, and decision accountability.",
+        questions: [
+          { section: 6, question: "In CATWOE, which letter identifies the staff or groups who actually perform the activities of the transformation?", options: ["A", "O", "C", "E"], answer: 0, rationale: "A — Actors execute the transformation; O (Owners) can stop/change it; C (Customers) are the beneficiaries or victims." },
+          { section: 6, question: "Which CATWOE letter captures external constraints such as statutory laws or fixed budgets outside the system's control?", options: ["E", "W", "T", "O"], answer: 0, rationale: "E — Environmental constraints represent external boundaries that the system must operate within." },
+          { section: 6, question: "In a RACI matrix, which single letter must be assigned to EXACTLY ONE individual per deliverable?", options: ["A", "R", "C", "I"], answer: 0, rationale: "A — Accountable. Single-point accountability prevents confusion and stalled sign-offs." }
+        ]
+      },
+      {
+        id: "sipoc-deep-dive",
+        title: "SIPOC (Process Scoping)",
+        section: 7,
+        description: "Scope end-to-end process boundaries cleanly before mapping detailed swimlanes.",
+        questions: [
+          { section: 7, question: "During a process scoping workshop, the team lists 'Completed claims form' entering the workflow. Which SIPOC letter does this belong to?", options: ["I", "S", "O", "C"], answer: 0, rationale: "I — Inputs are the physical or digital items consumed or transformed by the process." },
+          { section: 7, question: "In SIPOC, which letter represents the group or system providing the items that enter the workflow?", options: ["S", "I", "O", "C"], answer: 0, rationale: "S — Suppliers provide the Inputs that feed into the process." },
+          { section: 7, question: "In SIPOC, which letter represents the recipient of the finished deliverable produced by the process?", options: ["C", "S", "I", "O"], answer: 0, rationale: "C — Customers (internal or external) are the recipients of the process Outputs." }
+        ]
+      },
+      {
+        id: "cardi-deep-dive",
+        title: "CARDI Log Governance",
+        section: 9,
+        description: "Distinguish Constraints, Assumptions, Risks, Dependencies, and Issues in business cases.",
+        questions: [
+          { section: 9, question: "Legal confirms a statutory reporting deadline of 31 March is non-negotiable under primary legislation. Which CARDI letter applies?", options: ["C", "A", "R", "I"], answer: 0, rationale: "C — Constraint. A confirmed, non-negotiable boundary is a Constraint." },
+          { section: 9, question: "An unvalidated belief that 'the legacy API handles 500 concurrent users' later fails during pilot load testing. Which CARDI letter should it be converted into?", options: ["I", "A", "R", "D"], answer: 0, rationale: "I — Issue. When an Assumption proves false, it becomes a live Issue needing active remediation." },
+          { section: 9, question: "Which CARDI letter best captures 'Migration scripts cannot be finalised until the data-warehouse schema freeze is signed off'?", options: ["D", "C", "A", "R"], answer: 0, rationale: "D — Dependency. One deliverable is reliant on the completion of another task or sign-off." }
+        ]
+      },
+      {
+        id: "moscow-invest",
+        title: "MoSCoW & INVEST",
+        section: 10,
+        description: "Sharpen requirements prioritisation and user story quality criteria.",
+        questions: [
+          { section: 10, question: "In MoSCoW, which letter covers items that are desirable, add value, and can be deferred slightly via a manual workaround if time runs tight?", options: ["S", "M", "W", "C"], answer: 0, rationale: "S — Should have items are important but not vital for day-one legal/safe launch." },
+          { section: 10, question: "In the INVEST criteria for user stories, which letter ensures a story is a conversation starter rather than a rigid contract?", options: ["N", "I", "V", "S"], answer: 0, rationale: "N — Negotiable. INVEST stands for Independent, Negotiable, Valuable, Estimable, Small, and Testable." },
+          { section: 10, question: "In MoSCoW, which letter sets clear scope boundaries by explicitly recording items agreed as out of scope for the current release?", options: ["W", "S", "C", "M"], answer: 0, rationale: "W — Won't have this time manages expectations cleanly without permanently discarding future ideas." }
+        ]
+      },
+      {
+        id: "sarah-cppoldat-7s",
+        title: "SARAH, CPPOLDAT & 7S",
+        section: 14,
+        description: "Change curve sequencing, day-one operational readiness, and organisational alignment.",
+        questions: [
+          { section: 14, question: "In the SARAH change curve, which letter immediately follows Shock when staff first push back against a new system?", options: ["A (Anger)", "R", "A (Acceptance)", "H"], answer: 0, rationale: "A — Anger. SARAH progresses: Shock → Anger → Rejection/Resistance → Acceptance → Help/Hope." },
+          { section: 14, question: "A BA checks whether physical branch layouts and office workspaces are ready for day one. Which CPPOLDAT letter is being verified?", options: ["L", "P", "O", "T"], answer: 0, rationale: "L — Location covers physical offices, branch layouts, and hybrid workspace readiness." },
+          { section: 14, question: "Which McKinsey 7S element sits at the centre connecting the three hard S's and three soft S's?", options: ["Shared Values (S)", "Structure (S)", "Systems (S)", "Style (S)"], answer: 0, rationale: "Shared Values (formerly Superordinate Goals) sit at the core of the McKinsey 7S model." }
+        ]
+      }
+    ];
+
+    // App State
+    let currentQuestions = [];
+    let currentQuizTitle = "";
+    let currentIndex = 0;
+    let score = 0;
+    let sectionStats = {};
+    let isMockMode = false;
+    let timerInterval = null;
+    let secondsRemaining = 3600;
+    let lastQuizConfig = null;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestion(q) {
+      const optionObjs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      const shuffled = shuffle(optionObjs);
+      return {
+        ...q,
+        options: shuffled.map(o => o.text),
+        answer: shuffled.findIndex(o => o.isCorrect)
+      };
+    }
+
+    function renderHome() {
+      document.getElementById("pool-count-label").textContent = `${SYLLABUS_POOL.length} syllabus questions currently loaded`;
+
+      const secGrid = document.getElementById("sections-grid");
+      secGrid.innerHTML = SYLLABUS_WEIGHTS.map(sec => {
+        const count = SYLLABUS_POOL.filter(q => q.section === sec.section).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-indigo-300 transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Section ${sec.section} • ${sec.weightPct}</span>
+                <span class="text-xs font-medium text-slate-500">${count} Q${count === 1 ? "" : "s"} in pool</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base">${sec.section}. ${sec.title}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${sec.summary}</p>
+            </div>
+            <button onclick="startSectionQuiz(${sec.section})" class="w-full py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 text-indigo-700 text-sm font-semibold hover:bg-indigo-600 hover:text-white transition">
+              Practice Section ${sec.section}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const bonusGrid = document.getElementById("bonus-grid");
+      bonusGrid.innerHTML = QUIZ_BANK.map(mod => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="text-xs font-semibold text-slate-500">Section ${mod.section} Deep-Dive • ${mod.questions.length} Qs</span>
+            <h4 class="font-bold text-slate-900 text-base">${mod.title}</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">${mod.description}</p>
+          </div>
+          <button onclick="startBonusQuiz('${mod.id}')" class="w-full py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+            Start Module
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function showHome() {
+      stopTimer();
+      document.getElementById("home-view").classList.remove("hidden");
+      document.getElementById("quiz-view").classList.add("hidden");
+      document.getElementById("results-view").classList.add("hidden");
+      document.getElementById("home-avatar").classList.remove("hidden");
+      document.getElementById("header-controls").classList.add("hidden");
+      document.getElementById("header-controls").classList.remove("flex");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startWeightedMock() {
+      let drawn = [];
+      SYLLABUS_WEIGHTS.forEach(sec => {
+        const pool = shuffle(SYLLABUS_POOL.filter(q => q.section === sec.section));
+        drawn = drawn.concat(pool.slice(0, sec.mockCount));
+      });
+      lastQuizConfig = { type: "mock" };
+      beginQuiz("Full BCS V4.1 Weighted Mock Exam", shuffle(drawn).map(prepareQuestion), true);
+    }
+
+    function startSectionQuiz(sectionNum) {
+      const meta = SYLLABUS_WEIGHTS.find(s => s.section === sectionNum);
+      const pool = shuffle(SYLLABUS_POOL.filter(q => q.section === sectionNum)).map(prepareQuestion);
+      lastQuizConfig = { type: "section", sectionNum };
+      beginQuiz(`Section ${sectionNum}: ${meta.title}`, pool, false);
+    }
+
+    function startBonusQuiz(id) {
+      const mod = QUIZ_BANK.find(m => m.id === id);
+      lastQuizConfig = { type: "bonus", id };
+      beginQuiz(mod.title, shuffle(mod.questions).map(prepareQuestion), false);
+    }
+
+    function retryCurrentQuiz() {
+      if (!lastQuizConfig) return showHome();
+      if (lastQuizConfig.type === "mock") startWeightedMock();
+      else if (lastQuizConfig.type === "section") startSectionQuiz(lastQuizConfig.sectionNum);
+      else startBonusQuiz(lastQuizConfig.id);
+    }
+
+    function beginQuiz(title, questions, mockMode) {
+      currentQuizTitle = title;
+      currentQuestions = questions;
+      currentIndex = 0;
+      score = 0;
+      sectionStats = {};
+      isMockMode = mockMode;
+
+      document.getElementById("home-view").classList.add("hidden");
+      document.getElementById("results-view").classList.add("hidden");
+      document.getElementById("quiz-view").classList.remove("hidden");
+      document.getElementById("home-avatar").classList.add("hidden");
+      document.getElementById("header-controls").classList.remove("hidden");
+      document.getElementById("header-controls").classList.add("flex");
+
+      const timerBadge = document.getElementById("timer-badge");
+      if (isMockMode) {
+        timerBadge.classList.remove("hidden");
+        startTimer();
+      } else {
+        timerBadge.classList.add("hidden");
+        stopTimer();
+      }
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      stopTimer();
+      secondsRemaining = 3600;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        secondsRemaining--;
+        updateTimerDisplay();
+        if (secondsRemaining <= 0) {
+          stopTimer();
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
+      const s = String(secondsRemaining % 60).padStart(2, "0");
+      document.getElementById("timer-badge").textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      const secMeta = SYLLABUS_WEIGHTS.find(s => s.section === q.section);
+      const total = currentQuestions.length;
+
+      document.getElementById("quiz-title-badge").textContent = currentQuizTitle;
+      document.getElementById("quiz-progress-text").textContent = `Question ${currentIndex + 1} of ${total}`;
+      document.getElementById("quiz-progress-bar").style.width = `${Math.round(((currentIndex) / total) * 100)}%`;
+      document.getElementById("question-section-pill").textContent = `Section ${q.section}: ${secMeta ? secMeta.title : "Syllabus"}`;
+      document.getElementById("question-text").textContent = q.question;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("hidden");
+      document.getElementById("feedback-detail").classList.add("hidden");
+      document.getElementById("toggle-detail-btn").textContent = "Show detailed rationale";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const container = document.getElementById("options-container");
+      container.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectAnswer(${idx})" id="opt-btn-${idx}" class="w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-start gap-3.5 group">
+          <span class="shrink-0 w-7 h-7 rounded-lg border border-slate-300 bg-slate-50 text-slate-600 font-bold text-xs flex items-center justify-center group-hover:border-indigo-500 group-hover:text-indigo-700">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base text-slate-800 leading-snug pt-0.5">${opt}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectAnswer(selectedIdx) {
+      const q = currentQuestions[currentIndex];
+      const isCorrect = selectedIdx === q.answer;
+      const secMeta = SYLLABUS_WEIGHTS.find(s => s.section === q.section);
+
+      if (!sectionStats[q.section]) sectionStats[q.section] = { correct: 0, total: 0 };
+      sectionStats[q.section].total++;
+      if (isCorrect) {
+        score++;
+        sectionStats[q.section].correct++;
+      }
+
+      // Disable all option buttons and style
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40");
+        if (idx === q.answer) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-emerald-500", "bg-emerald-50");
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-rose-500", "bg-rose-50");
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+
+      const feedbackBox = document.getElementById("feedback-box");
+      const heading = document.getElementById("feedback-heading");
+      feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "text-emerald-900", "bg-rose-50", "border-rose-200", "text-rose-900");
+
+      if (isCorrect) {
+        feedbackBox.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+        heading.textContent = "Correct!";
+      } else {
+        feedbackBox.classList.add("bg-rose-50", "border-rose-200", "text-rose-900");
+        heading.textContent = `Not quite — correct answer: ${q.options[q.answer]}`;
+      }
+
+      document.getElementById("feedback-brief").textContent = q.rationale;
+      document.getElementById("feedback-detail-text").textContent =
+        `In this scenario, "${q.options[q.answer]}" is the strongest match because it directly addresses the core principle tested here. ${q.rationale} The other options represent adjacent terms or actions that apply to a different stage, governance boundary, or deliverable.`;
+      document.getElementById("feedback-caveat-text").textContent =
+        `This question and answer are AI-generated for study purposes. It is aligned to BCS Business Analysis Foundation V4.1 Section ${q.section} (${secMeta ? secMeta.title : "Syllabus"}), testing key syllabus concepts (${secMeta ? secMeta.summary : ""}) at exam-style recall and application level.`;
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "View Results →" : "Next Question →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function toggleDetailedRationale() {
+      const detail = document.getElementById("feedback-detail");
+      const btn = document.getElementById("toggle-detail-btn");
+      const isHidden = detail.classList.contains("hidden");
+      detail.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Hide detailed rationale" : "Show detailed rationale";
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      document.getElementById("quiz-view").classList.add("hidden");
+      document.getElementById("results-view").classList.remove("hidden");
+
+      const total = currentQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      const passed = pct >= 65;
+
+      const badge = document.getElementById("result-badge");
+      badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${
+        passed ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+      }`;
+      badge.textContent = passed ? "Pass (≥ 65% Benchmark)" : "Needs Revision (< 65%)";
+
+      document.getElementById("result-title").textContent = `${score} / ${total} (${pct}%)`;
+      document.getElementById("result-score-text").textContent = isMockMode
+        ? `Real BCS Foundation V4.1 pass mark is 26/40 (65%). Review the breakdown below to focus your next study session.`
+        : `Completed: ${currentQuizTitle}. Use the breakdown below to review performance.`;
+
+      const list = document.getElementById("breakdown-list");
+      const keys = Object.keys(sectionStats).map(Number).sort((a, b) => a - b);
+      list.innerHTML = keys.map(secNum => {
+        const meta = SYLLABUS_WEIGHTS.find(s => s.section === secNum);
+        const st = sectionStats[secNum];
+        const secPct = Math.round((st.correct / st.total) * 100);
+        const barColor = secPct >= 65 ? "bg-emerald-500" : "bg-amber-500";
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-medium text-slate-800">Section ${secNum}: ${meta ? meta.title : ""}</span>
+              <span class="font-semibold text-slate-700">${st.correct}/${st.total} (${secPct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${secPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("DOMContentLoaded", renderHome);
+  </script>
+</body>
+</html>
